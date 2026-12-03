@@ -22,6 +22,9 @@ features:
   - title: Several services at once
     details: Every saved service stays signed in. One voice conversation follows the service on screen. Dial a service from your car.
     link: /guide/android
+  - title: Glasses
+    details: Pair Brilliant Labs Halo or Even Realities G2. Start voice from the glasses, read the conversation on them, and answer your service with a nod.
+    link: /guide/android#glasses
   - title: Alerts you can open
     details: Host alerts arrive as notifications that open the right page in the right saved service.
     link: /guide/host
@@ -37,17 +40,18 @@ features:
 Go Mode connects web and Android clients to a voice gateway on Windows, macOS, or Linux. Hosts keep their own interfaces, accounts, and tools: [caic](https://caic.xyz) manages coding agents, and [mddb](https://mddb.app) manages documents and databases.
 
 <div class="host-gallery">
-<figure><ThemedScreenshot light="/screenshots/caic-tasks-light.webp" dark="/screenshots/caic-tasks-dark.webp" alt="caic's coding-agent task dashboard" :width="1280" :height="800" /><figcaption>caic · Coding agents in parallel</figcaption></figure>
-<figure><ThemedScreenshot light="/screenshots/mddb-editor-light.webp" dark="/screenshots/mddb-editor-dark.webp" alt="mddb's document editor and workspace navigation" :width="1280" :height="800" /><figcaption>mddb · Documents and databases</figcaption></figure>
+<figure><ThemedScreenshot light="/screenshots/caic-tasks-light.webp" dark="/screenshots/caic-tasks-dark.webp" alt="caic's coding-agent task dashboard above the Go Mode browser voice bar" :width="1280" :height="800" /><figcaption>caic · Coding agents in parallel</figcaption></figure>
+<figure><ThemedScreenshot light="/screenshots/mddb-editor-light.webp" dark="/screenshots/mddb-editor-dark.webp" alt="mddb's document editor and workspace navigation above the Go Mode browser voice bar" :width="1280" :height="800" /><figcaption>mddb · Documents and databases</figcaption></figure>
 </div>
 
-These captures render the real caic and mddb frontends with sample data from their screenshot suites.
+These captures render the real caic and mddb frontends with sample data from their screenshot suites. The bar along the bottom is Go Mode’s browser voice integration: voice settings, microphone and speaker routes, and the button that starts a conversation.
 
 <div class="native-gallery">
+<figure><ThemedScreenshot light="/screenshots/voice-call-light.webp" dark="/screenshots/voice-call-dark.webp" alt="A hosted demonstration service above Go Mode's native voice bar during a conversation" :width="720" :height="1600" /><figcaption>Talk to your app</figcaption></figure>
 <figure><ThemedScreenshot light="/screenshots/connections-light.webp" dark="/screenshots/connections-dark.webp" alt="Native Go Mode service connections screen" :width="720" :height="1600" /><figcaption>Connect your own services</figcaption></figure>
 <figure><ThemedScreenshot light="/screenshots/voice-settings-light.webp" dark="/screenshots/voice-settings-dark.webp" alt="Native Go Mode voice settings" :width="720" :height="1600" /><figcaption>Choose each voice stage and language</figcaption></figure>
 </div>
 
-The native connections and voice settings captures come from the running Android emulator.
+The native captures come from the running Android emulator: a demonstration service above Go Mode’s voice bar during a scripted conversation, the saved connections, and the voice settings.
 
 </div>

@@ -2,7 +2,14 @@
 
 Go Mode’s gateway connects clients to a voice backend through one service-neutral contract. It handles conversation and media transport; clients execute host tools through MCP.
 
-The voice gateway supports Windows, macOS, and Linux. Clients connect from the web or the native Android app.
+The voice gateway supports Windows, macOS, and Linux. Clients connect from the web or the native Android app, whose voice bar sits below each hosted page. The captures come from the emulator; the call uses a scripted gateway, not a live model.
+
+<div class="native-gallery">
+<figure><ThemedScreenshot light="/screenshots/hosted-service-light.webp" dark="/screenshots/hosted-service-dark.webp" alt="Go Mode's native Android voice bar with settings, audio route, and microphone controls below a hosted demonstration service" :width="720" :height="1600" /><figcaption>Ready to talk</figcaption></figure>
+<figure><ThemedScreenshot light="/screenshots/voice-call-light.webp" dark="/screenshots/voice-call-dark.webp" alt="Go Mode's native Android voice bar during a call, with the listening status and the transcript of one exchange" :width="720" :height="1600" /><figcaption>In a conversation</figcaption></figure>
+</div>
+
+[Android setup](./android#use-the-voice-controls) describes the controls.
 
 ## Choose a deployment
 
@@ -47,6 +54,14 @@ To build from source instead:
 go install github.com/gomodedev/gomode/cmd/voice-gateway@latest
 voice-gateway -config ~/.config/voice-gateway/config.toml
 ```
+
+### Upgrade to v0.7.0
+
+v0.7.0 changes contracts that the gateway shares with hosts and browsers:
+
+- Upgrade a standalone gateway that serves a different origin from your web app before you deploy the v0.7.0 browser package. Generated clients now send `X-Request-ID` and `Idempotency-Key` headers, which only a v0.7.0 or later gateway allows in its CORS response; an earlier gateway makes the browser block every voice request.
+- Upgrade the hosts that issue voice service tokens and the gateways that verify them together. A token’s `exp` is now a number of seconds, so a gateway rejects tokens from a host of the other version.
+- v0.7.0 removes the voice gateway v1 API. Clients built against v0.3.0 or earlier stop working; move them to [the v2 SDK](./sdk#generated-clients).
 
 ### Upgrade from v0.3.0 or earlier
 
@@ -144,6 +159,8 @@ Android and the browser integration share one voice setup. **All-in-one** select
 
 A session uses WebRTC with Opus audio and the `voice-gateway` data channel. When the session’s model takes microphone audio below 48 kHz, such as a 16 kHz recognizer, the gateway lowers the client’s Opus encoder to that rate once the session is ready. At 16 kHz, this cuts microphone upload by about 40%. Clients that do not request this renegotiation keep 48 kHz. With client recognition and gateway speech, the client sends no microphone audio. When the client owns both recognition and speech, it connects to the gateway’s text WebSocket instead. Discovery marks the matching choices with the `webrtc` and `text` transports. [Android setup](./android) covers the settings.
 
+Under **Separate stages**, **Off** as the speech stage plays no audio: the client asks the gateway for text replies, synthesizes nothing, and shows the replies in the transcript and on connected glasses. Off is not offered for all-in-one choices.
+
 Client speech with a gateway language model is not an offline guarantee.
 
 The gateway owns the common voice instructions: tone, quiet context updates, isolation between services, and the reply language. Hosts supply only their MCP server instructions.
@@ -174,9 +191,21 @@ issuer = "https://app.example.com"
 oauth = true
 ```
 
-Advertise the external URL and `tokenEndpoint` in `webShell.voiceGateway`. The host endpoint issues tokens on demand. Diagnostics and close require fresh credentials for the same identity.
+Advertise the external URL and `tokenEndpoint` in `webShell.voiceGateway`. The host endpoint issues tokens on demand. A token’s `exp` claim is a number of seconds with millisecond precision, such as `1700000000.123`; `gomode.ScopedTokenClaims` holds it as `apidto.Time`. Diagnostics and close require fresh credentials for the same identity.
 
-Browsers redeem single-use text-session tickets through `POST /api/voicegateway/v2/voice/text/ticket` before opening the text WebSocket. Tickets stay out of URLs and persistent storage.
+Browsers redeem single-use text-session tickets through `POST /api/voicegateway/v2/voice/text/ticket` before opening the text WebSocket. Tickets stay out of URLs and persistent storage. When the ticket table is full, the gateway answers `RATE_LIMITED` with a `Retry-After` header that tells when the earliest ticket expires.
+
+## Errors and request IDs
+
+Every error body carries its request ID as `error.request_id`, and every response carries it in the `X-Request-ID` header. Generated clients send their own ID, which the gateway keeps when it holds 1 to 64 printable ASCII characters without spaces, and expose it as `requestId` on their API error. The gateway logs the cause of an error under the same ID, as `rid`, beside its access log line. Error messages never contain the cause: quote the request ID to the gateway’s operator instead.
+
+Every voice protocol message is I-JSON (RFC 7493): valid UTF-8 with unique member names. The gateway refuses client messages that are not, and never forwards model tool-call arguments that are not; empty arguments reach clients as `{}`.
+
+## Audit logs
+
+The standalone gateway writes a session audit log to `voice-gateway/audit` in the user cache directory: `~/.cache` on Linux, `~/Library/Caches` on macOS, and `%LOCALAPPDATA%` on Windows. A live session writes JSON Lines; a completed session becomes a Zstandard `.jsonl.zst` archive, so decompress it before you read it. The gateway deletes audit files older than 90 days at startup and daily. Logs from v0.6.0 and earlier stay in the cache root, outside this cleanup.
+
+Hosts that embed `voicertc.NewBridge` get the same archives and retention in the `activityLogDir` they supply, including older uncompressed logs there.
 
 ## Network requirements
 
@@ -191,6 +220,6 @@ The `[server]` section controls exposure:
 - `allow_origins` rejects clients outside the listed networks, such as `local`, `tailscale`, CIDRs, or country codes with a `geo_db`.
 - `debug_frontend` serves a test page and unauthenticated test routes. Anyone who reaches it can use your voice backends; keep it off on shared networks.
 
-Clients recover voice and service connections after a network change without starting a new conversation.
+Clients recover voice and service connections after a network change without starting a new conversation. Recovery retries with backoff for up to 5 minutes after the loss, and waits without requests while the device is offline. It ends once a replacement session stays ready for 30 seconds.
 
 Protocol details remain in [the generated v2 API reference](https://github.com/gomodedev/gomode/blob/main/sdk/voicegateway/API.v2.md) and [the gateway HTTP handlers](https://github.com/gomodedev/gomode/blob/main/voicegateway/http.go).

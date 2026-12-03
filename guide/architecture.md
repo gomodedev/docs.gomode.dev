@@ -2,13 +2,13 @@
 
 Go Mode separates the native shell, the host application, and the voice gateway. Each has one owner for its data and behavior.
 
-| Component                   | Owns                                                                                                               |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Host                        | Accounts, authorization, frontend, product APIs, MCP tools and resources                                           |
-| Android shell               | Service bootstrap, WebViews, microphone, audio routing, native voice, Telecom calls, settings, notifications, Halo |
-| Browser integration         | Host-mode detection, browser MCP client, voice controls, notification integration                                  |
-| Voice gateway               | Signaling, media, conversation turns, backend transport, local model orchestration                                 |
-| Shared Go packages and SDKs | Discovery, OAuth and MCP transports, typed protocol contracts                                                      |
+| Component                   | Owns                                                                                                                                   |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Host                        | Accounts, authorization, frontend, product APIs, MCP tools and resources                                                               |
+| Android shell               | Service bootstrap, WebViews, microphone, audio routing, native voice, Telecom calls, settings, notifications, Halo and Even G2 glasses |
+| Browser integration         | Host-mode detection, browser MCP client, voice controls, notification integration                                                      |
+| Voice gateway               | Signaling, media, conversation turns, backend transport, local model orchestration                                                     |
+| Shared Go packages and SDKs | Discovery, OAuth and MCP transports, typed protocol contracts                                                                          |
 
 ## Bootstrap and native access
 
@@ -31,6 +31,8 @@ After a confirmed login signal and frontend preparation, native MCP and voice re
 Native voice exposes the active service through three catalog tools: `discover_service`, `dispatch_service_tool`, and `read_service_resource`. A call targets the active service; an optional `server_id` must name it, so a call prepared before a switch fails instead of reaching the new service. The client validates the arguments against the tool’s schema before execution. Hidden services keep monitoring, and their alerts still reach the conversation.
 
 The gateway does not call the host’s MCP endpoint itself and does not own service-item state. The host authorizes each action.
+
+With glasses connected, Android declares their display and inputs on every MCP request. A tool can return content for the glasses alone, which never reaches the model; the wearer’s nods, shakes, and swipes on that content go from the client to the same MCP endpoint, not through the gateway. [Host integration](./host#show-content-on-glasses) defines the contract.
 
 ```mermaid
 sequenceDiagram

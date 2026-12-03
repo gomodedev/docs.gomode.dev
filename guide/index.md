@@ -19,7 +19,7 @@ For coding-agent setup, use [caic’s documentation](https://docs.caic.xyz/caic/
 
 ## Current scope
 
-The Android app loads each service’s first advertised MCP tool group. Every saved service stays signed in, and one voice conversation follows the service on screen. Voice uses a realtime model, or separate recognition, language model, and speech stages that each run on the gateway or the phone. A car can start voice by dialing a saved service. Hosts can publish actionable alerts that open the right page in the right service. Context-based progressive skill activation and external-browser provider login are design work, not current setup steps.
+The Android app loads each service’s first advertised MCP tool group. Every saved service stays signed in, and one voice conversation follows the service on screen. Voice uses a realtime model, or separate recognition, language model, and speech stages that each run on the gateway or the phone. A car can start voice by dialing a saved service. Brilliant Labs Halo or Even Realities G2 glasses can start voice, show the conversation and a tool’s own content, and send the wearer’s nods, shakes, and swipes to the service. Hosts can publish actionable alerts that open the right page in the right service. Context-based progressive skill activation and external-browser provider login are design work, not current setup steps.
 
 [Architecture](./architecture) explains the boundaries. [Troubleshooting](./troubleshooting) covers failed discovery, authentication, and voice connections.
 

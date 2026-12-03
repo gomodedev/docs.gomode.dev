@@ -10,7 +10,7 @@ Read current [Cloudflare documentation](https://developers.cloudflare.com/worker
 
 ## Last synced
 
-The guides and screenshots were last reconciled against gomode commit `96f5aba235031e9fe5fe146670050dbbe30e5f07` on 2026-11-23. When you update that commit, refresh the screenshots and import them before committing. Review `git log <hash>..HEAD` when updating.
+The guides and screenshots were last reconciled against gomode commit `4c7edd69c40ad7ff6c4d2c068a65035ae0afe4aa` on 2026-12-03. When you update that commit, refresh the screenshots and import them before committing. Review `git log <hash>..HEAD` when updating.
 
 ## Authoring and validation
 
@@ -24,7 +24,7 @@ Install hooks with `scripts/install-git-hooks.sh` before changes. Run `pnpm run 
 
 ## Captures
 
-Go Mode produces native WebP captures in `e2e/screenshots/android`. Real host frontend captures come from caic’s `e2e/screenshots/frontend` and mddb’s `e2e/screenshots/docs`; these use sample data from their screenshot suites. Publish the referenced captures with `uv run --locked python scripts/publish_screenshots.py` from this website checkout. `public/favicon.svg` is generated from the Android launcher icon; publish it with `uv run --locked python scripts/publish_favicon.py ../docs.gomode.dev` from the gomode checkout and never edit it by hand. Identify browser frontend captures separately from native Android captures. Do not imply that Halo settings prove a physical device connection.
+Go Mode produces native WebP captures in `e2e/screenshots/android`. Real host frontend captures come from caic’s `e2e/screenshots/frontend` and mddb’s `e2e/screenshots/docs`; these use sample data from their screenshot suites. Publish the referenced captures with `uv run --locked python scripts/publish_screenshots.py` from this website checkout. `public/favicon.svg` is generated from the Android launcher icon; publish it with `uv run --locked python scripts/publish_favicon.py ../docs.gomode.dev` from the gomode checkout and never edit it by hand. Identify browser frontend captures separately from native Android captures. Do not imply that the glasses capture, which uses fake Bluetooth transports, proves a physical device connection.
 
 Builds use committed captures without a sibling checkout or emulator. Do not hand-edit generated images. External Workers Builds and custom-domain setup is documented in README.md.
 

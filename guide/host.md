@@ -74,6 +74,41 @@ Implement `mcp.SubscriptionRegistry` to signal resource changes. Set the require
 
 Expose `gomode://notifications` as an authoritative snapshot of the alerts that are actionable now. During voice, a new alert also reaches the assistant. The [MCP and skills](./skills) page defines the fields, destination rules, reconciliation, and expiry; routing and retention stay in your host.
 
+## Show content on glasses
+
+While glasses are connected, Android declares them on every MCP request under `_meta["io.modelcontextprotocol/clientCapabilities"].extensions`. `com.fghbuild.gomode/display` describes the display: its size in pixels, shape, color space, bits per pixel, and the image types it draws. `com.fghbuild.gomode/input` lists the inputs the glasses produce, `down`, `no`, `up`, and `yes`, and the input sources the client can identify. Android declares the `head` source, without sides, for Even G2. Decode both per request with `mcp.ClientDisplay` and `mcp.ClientInput`: a request without them has no glasses, and the browser client never sends them.
+
+A tool shows content on the glasses with content blocks whose `annotations.audience` is exactly `["user"]`. `mcp.GlassesText` and `mcp.GlassesImage` build them. The client never passes these blocks to the model, so return the model’s result in the structured content beside them. The glasses show the result’s last such block in place of the transcript until the user speaks again.
+
+To take the wearer’s nods, shakes, and swipes on that content, implement `mcp.InputRegistry` beside your tool registry. `mcp.Handler` then advertises `com.fghbuild.gomode/input` in `server/discover`. A result that takes input carries an input target, only when the request declared input:
+
+```go
+cards := mcp.NewToolSpec("show_cards", "Show cards", "Show numbered cards on the user's glasses.",
+    func(_ context.Context, req *mcp.ToolRequest[cardsInput]) mcp.ToolResult[cardsOutput] {
+        res := mcp.ToolResult[cardsOutput]{
+            Structured: cardsOutput{Count: 3},
+            Content:    []mcp.ContentBlock{mcp.GlassesText("Card 1/3")},
+        }
+        if _, ok, err := mcp.ClientInput(&req.Params.Meta); ok && err == nil {
+            res.Meta = mcp.MetaObject{gomode.InputExtension: gomode.InputTarget{
+                Handle: signedHandle(1, 3), // Your own signed state.
+                Inputs: []gomode.Input{gomode.InputDown, gomode.InputNo, gomode.InputUp, gomode.InputYes},
+            }}
+        }
+        return res
+    })
+```
+
+The client returns the handle verbatim in a `com.fghbuild.gomode/input` request, which `HandleInput(ctx, *mcp.InputParams)` answers with the next glasses blocks and, when they take input, the next target. Validate the handle, for example with an HMAC, because it comes back from the client; answer an unknown one with `mcp.ErrInvalidParams`. When the original `tools/call` carried a conversation ID in `_meta["openai/session"]`, every input request for that content carries the same ID. `InputParams.Source` and `InputParams.Side` name where the gesture came from when the glasses report it: nods and shakes report `head` without a side. Swipes on an Even G2 running Faceclaw/45 report neither, so handle swipes by direction.
+
+The client sends one input at a time, waits at most 5 seconds for each, and stops sending input to content that failed. Content that takes no input scrolls held text on a swipe and ignores nods and shakes. The [`DisplayExtension`](https://pkg.go.dev/github.com/gomodedev/gomode#DisplayExtension) and [`InputExtension`](https://pkg.go.dev/github.com/gomodedev/gomode#InputExtension) documentation defines the full contract. The standalone gateway’s `debug_frontend` test page serves a `show_cards` tool that logs each input with its source and side at debug level.
+
+## JSON and times
+
+Every Go Mode JSON endpoint and SDK uses strict JSON: it refuses member names that differ in case from the contract or repeat, invalid UTF-8, and data after the value. Empty lists and maps are `[]` and `{}`, never `null`. Times in Go Mode’s own contracts, such as the voice service token’s `exp`, are a number of seconds with millisecond precision, such as `1700000000.123`. MCP and OAuth fields keep the forms their specifications define.
+
+In MCP tool argument and result types, use `time.Time` for times, which the model reads as RFC 3339 text, and `apidto.Duration` for durations, which the schema describes as a number of seconds. `mcp.NewToolSpec` panics on an `apidto.Time` field.
+
 ## Keep your frontend
 
 The Android shell loads your frontend in a WebView. Product routes stay in your application. Native voice and notification controls complement the hosted UI; use [browser integration](./sdk) to avoid showing duplicate browser controls inside the shell.

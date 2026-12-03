@@ -61,6 +61,14 @@ Gateway recognition ends an utterance after 200 ms of quiet, so pauses inside a 
 
 The gateway logs a `voicertc: live ASR` warning with the details of each of the first three causes.
 
+## Browser voice requests fail with a CORS error
+
+A browser on another origin than a standalone gateway older than v0.7.0 blocks every request from the v0.7.0 web package: the old gateway does not allow the `X-Request-ID` and `Idempotency-Key` headers. Upgrade the gateway first. A gateway that rejects every service token after an upgrade usually runs another version than the host that issues the tokens; upgrade both. [Voice gateway](./voice#upgrade-to-v0-7-0) lists the order.
+
+## A gateway error needs an explanation
+
+Gateway error messages omit their cause. Copy the request ID from the error, `error.request_id` in its body or the `X-Request-ID` header, and search the gateway log for it as `rid`.
+
 ## Gateway voice choices do not appear
 
 Check the discovery manifest’s gateway URL, then read the choices endpoint directly:
@@ -85,11 +93,19 @@ Voice reaches only the service on screen. Switch to it with **Next server** or a
 
 A cold start or a Wi-Fi to cellular handover can interrupt discovery. On network failures and HTTP 408, 429, and 5xx answers, Android retries the manifest fetch with backoff of up to 30 seconds, and the service card shows **Reconnecting**. While Android blocks the app’s network access, the card shows **Waiting for network**; when access returns, the fetch restarts at once. A hosted page that failed to load retries once after the service becomes reachable. Authentication, parse, and compatibility failures do not retry; reload the page or use the retry action.
 
-Android voice keeps the conversation while it reconnects for up to two minutes after the first loss. Gateway 401, 403, and 404 answers end the call. Check the gateway’s authorization and route when a call ends instead of recovering.
+Android and browser voice keep the conversation while they reconnect, for up to 5 minutes after the loss. While the device is offline they wait without requests and retry when the network returns. Gateway 401, 403, and 404 answers end the call. Check the gateway’s authorization and route when a call ends instead of recovering.
 
 ## Voice ends without a hang-up
 
 When Go Mode ends voice on its own, the voice panel shows why: another call started, the service sign-in changed, another app took over the audio, or the Bluetooth device disconnected. Hang-ups from the overlay, the notification, a headset, or a car end voice without an error. The gateway logs “client closed the WebRTC connection” when the app closes the session, and keeps separate causes for ICE failures.
+
+## Glasses do not appear or connect
+
+Allow Go Mode’s Bluetooth permissions; the glasses screen says when they are missing. An Even G2 pair advertises only while no other phone or app holds it: quit the Even app or turn off Bluetooth on the other phone, then scan again. Keep the glasses close and turned on. A saved pair that stops answering shows **Stopped responding** or **Not reachable** and retries on its own.
+
+## Glasses gestures do nothing
+
+Voice starts from the glasses only while Go Mode is open on the phone; otherwise the glasses ask you to open it. A single tap does nothing by design: use a double tap on Even G2, or the button on Halo. Long press mutes only on Faceclaw firmware, because stock firmware opens its own menu. Shakes need Faceclaw firmware. Open **Input events** from the glasses screen to see which gestures the glasses report.
 
 ## Notifications do not arrive
 
@@ -105,6 +121,6 @@ Check **Dial from your car** in Settings: it reports whether Go Mode holds Andro
 
 ## Capture or emulator development
 
-The upstream Makefile provides emulator startup, shell e2e, and screenshot targets. Documentation screenshots show real native screens and the caic and mddb browser frontends with sample data. They do not prove physical Halo pairing or live cloud-model connectivity.
+The upstream Makefile provides emulator startup, shell e2e, and screenshot targets. Documentation screenshots show real native screens and the caic and mddb browser frontends with sample data. The glasses capture uses fake Bluetooth transports. They do not prove physical glasses pairing or live cloud-model connectivity.
 
 [Android setup](./android), [host integration](./host), and [voice gateway](./voice) cover the corresponding setup steps.
