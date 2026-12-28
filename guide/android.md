@@ -128,7 +128,7 @@ Go Mode voice sessions are Android self-managed calls, so a car or headset hang-
 
 Dialing a service contact starts voice for that service. Dialing the **Go Mode** contact starts the last selected service. Go Mode cancels the cellular call before it is placed. Other numbers dial normally, and emergency calls stay with Android. The phone must have been unlocked once since boot, and microphone permission and host sign-in must already be in place.
 
-During a locked car call, the call surface shows status, the transcript, audio routes, and hang-up; hosted pages stay behind the lock screen. **Show service on lock screen** shows the hosted service above the lock screen during car calls. Anyone holding the phone can then use your services without unlocking.
+During a call on a locked phone, the call surface shows status, the transcript, audio routes, and hang-up; hosted pages stay behind the lock screen. **Show service on lock screen** shows the hosted service above the lock screen during calls, from a dial or the glasses. Anyone holding the phone can then use your services without unlocking.
 
 Contact numbers come from a fictitious range and survive renames and URL changes. Recreate the contacts after you clear app data or move to another phone.
 
@@ -150,7 +150,7 @@ Hosted file inputs open the Android system document picker, which lists Screensh
 
 Go Mode connects one pair of glasses at a time: Brilliant Labs Halo, or Even Realities G2 without the Even app. Open **Settings**, then **Manage glasses** under **Glasses**, and tap **Scan**. Allow the Bluetooth permissions when Android asks. An Even G2 pair appears only while no other app holds it, so quit the Even app or disconnect it first. **Connect** pairs a Halo, or both arms of an Even G2 one at a time.
 
-**Auto-connect** connects the saved glasses now and whenever Go Mode opens. Go Mode keeps the glasses connected across screens and reconnects when they return. The saved glasses show their link status and battery levels; for Even G2, the glasses and the charging case. **Forget** removes them. Each new connection shows a short greeting on the glasses.
+**Auto-connect** connects the saved glasses now and whenever Go Mode opens. Go Mode keeps the glasses connected across screens and reconnects when they return. The saved glasses show their link status and battery levels; for Even G2, the glasses and the charging case. **Forget** removes them. When you first connect glasses, allow Android’s companion permission: without it, they may not reconnect or start voice unless Go Mode is open. If the glasses screen says that it is missing, tap **Allow**. Each new connection shows a short greeting on the glasses.
 
 <ThemedScreenshot light="/screenshots/glasses-light.webp" dark="/screenshots/glasses-dark.webp" alt="Native glasses screen listing an Even G2 pair and a Halo found by a scan" :width="720" :height="1600" image-class="native-capture" link-class="docs-screenshot-link--capture" />
 
@@ -176,7 +176,7 @@ Voice problems show on the glasses as well as on the phone.
 While a Bluetooth headset or a car is connected, “Hey Even” or a double tap on Even G2 starts voice in a call:
 
 - **Phone locked or screen off:** the call screen opens above the lock screen, and replies play on the headset.
-- **Phone unlocked and in use:** tap the call notification to start voice.
+- **Phone unlocked and in use:** the call screen opens over the current app. This needs Android’s companion permission; without it, tap the call notification to start voice.
 
 Without a headset, voice in the background hears the glasses, which needs a recognition model on the gateway. When voice cannot hear them, the glasses ask you to open Go Mode.
 

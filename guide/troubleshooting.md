@@ -111,7 +111,7 @@ Allow Go Mode’s Bluetooth permissions; the glasses screen says when they are m
 
 ## Glasses gestures do nothing
 
-With Go Mode in the background, voice starts from Even G2 only when it can hear you: through a connected Bluetooth headset or car, or through the glasses with a recognition model on the gateway. Otherwise the glasses ask you to open Go Mode. A single tap does nothing by design: use a double tap on Even G2, or the button on Halo. Long press mutes only on Faceclaw firmware, because stock firmware opens its own menu. Shakes need Faceclaw firmware. If “Hey Even” does nothing, turn on the wake word in the Even app. Open **Input events** from the glasses screen to see which gestures the glasses report.
+With Go Mode in the background, voice starts from Even G2 only when it can hear you: through a connected Bluetooth headset or car, or through the glasses with a recognition model on the gateway. Otherwise the glasses ask you to open Go Mode. If the glasses screen says that Android’s companion permission is missing, tap **Allow** while they are connected. A single tap does nothing by design: use a double tap on Even G2, or the button on Halo. Long press mutes only on Faceclaw firmware, because stock firmware opens its own menu. Shakes need Faceclaw firmware. If “Hey Even” does nothing, turn on the wake word in the Even app. Open **Input events** from the glasses screen to see which gestures the glasses report.
 
 ## Notifications do not arrive
 
@@ -123,7 +123,7 @@ Go Mode opens only HTTP(S) destinations on the origin of the saved service that 
 
 ## A car dial starts a cellular call
 
-Check **Dial from your car** in Settings: it reports whether Go Mode holds Android’s call-redirection role. Select Go Mode again if another app took the role. Microphone permission must be granted, and the phone must have been unlocked once since boot. Go Mode intercepts only the exact contact numbers it created; dial them without extra digits.
+Check **Dial from your car** in Settings: it reports whether Go Mode holds Android’s call-redirection role. Select Go Mode again if another app took the role, or after an update from v0.7.1 or earlier, which turns dial-to-start off. Microphone permission must be granted, and the phone must have been unlocked once since boot. Go Mode intercepts only the exact contact numbers it created; dial them without extra digits.
 
 ## Capture or emulator development
 

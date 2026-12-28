@@ -10,7 +10,11 @@ Read current [Cloudflare documentation](https://developers.cloudflare.com/worker
 
 ## Last synced
 
-The guides and screenshots were last reconciled against gomode commit `d7170b582868c1780e58becb41afa4b40dd5d80e` on 2026-12-28. When you update that commit, refresh the screenshots and import them before committing. Review `git log <hash>..HEAD` when updating.
+The guides and Go Mode screenshots were last reconciled against this upstream version. When updating, review `git log <hash>..HEAD` in gomode, then refresh the screenshots and import them before committing.
+
+| Repo | Tag | Commit | Date |
+|---|---|---|---|
+| gomode | v0.8.0 | `301cc72fe05220942ff9a0252c45ad73707ee184` | 2026-12-28 |
 
 ## Authoring and validation
 
