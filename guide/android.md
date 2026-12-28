@@ -2,7 +2,7 @@
 
 Go Mode loads a compatible service’s existing web frontend and adds native voice, notifications, settings, and optional smart glasses: Brilliant Labs Halo or Even Realities G2.
 
-Go Mode follows your Android light or dark theme. Hosted apps that support the system appearance follow it as well. A theme change keeps the current screen, its edits, and the loaded hosted pages.
+Go Mode follows your Android light or dark theme. Hosted apps that support the system appearance follow it as well. The app follows your phone’s language in English, French, German, and Spanish. A theme change keeps the current screen, its edits, and the loaded hosted pages.
 
 ## Build from source
 
@@ -39,6 +39,10 @@ Each saved service is a card with its alias, URL, readiness, and any connection 
 The edit action turns the card into its editor. Go Mode saves changes automatically, and the check mark closes the editor. The delete action asks for confirmation. Go Mode rejects an alias or URL that another saved service already uses, ignoring alias case. A service cannot be deleted during a voice session.
 
 The service URL must be reachable from the phone. A phone’s `localhost` means the phone, not your development machine. Use a reachable address or a private network such as Tailscale. Android emulator access to a host machine commonly uses `10.0.2.2`; for local instrumented tests, the project runner configures `adb reverse`.
+
+On Android 17, Go Mode asks once for **Nearby devices** access after you save the first service. A service on the phone’s Wi-Fi or Ethernet network needs it, unless a VPN such as Tailscale routes that network. When Go Mode cannot reach a local address while the permission is off, the failure says so and links to the app’s settings.
+
+With several services saved, the radio button on a service’s card in **Settings** makes it the active one. When a service fails, its card and page state one short cause, with the raw error under **Details**. **Retry** shows only where a retry can succeed.
 
 <div class="native-gallery">
 <figure><ThemedScreenshot light="/screenshots/connections-light.webp" dark="/screenshots/connections-dark.webp" alt="Native service connections screen" :width="720" :height="1600" /><figcaption>Saved service connections</figcaption></figure>
@@ -128,6 +132,8 @@ During a locked car call, the call surface shows status, the transcript, audio r
 
 Contact numbers come from a fictitious range and survive renames and URL changes. Recreate the contacts after you clear app data or move to another phone.
 
+When Go Mode was already open and the phone app was not running, the phone app can cover a call that Go Mode answers. Voice goes on. Tap the call’s notification to return to Go Mode.
+
 ## Notifications
 
 Allow notification permission when you want host alerts and background monitoring. The host publishes alerts through MCP and Go Mode handles native delivery.
@@ -156,15 +162,46 @@ The capture uses fake Bluetooth transports on the emulator. It shows the screen,
 | ------------------------------------------------- | --------------------------------------------------------- |
 | Halo button press                                 | Start or end voice                                        |
 | Even G2 double tap on either temple or an R1 ring | Start or end voice                                        |
+| “Hey Even” to Even G2                             | Start voice; it never ends voice                          |
 | Even G2 long press, on Faceclaw firmware          | Mute or unmute the microphone                             |
 | Even G2 nod or shake of the head                  | Answer yes or no to content that a service shows          |
 | Even G2 swipe up or down a temple or the ring     | Scroll held text a line, or send the swipe to its service |
 
-Single taps do nothing, and stock Even G2 firmware keeps the long press for its own menu. Voice can start from the glasses only while Go Mode is open; otherwise the glasses ask you to open it. Voice problems show on the glasses as well as on the phone.
+Single taps do nothing, and stock Even G2 firmware keeps the long press for its own menu. If “Hey Even” does nothing, turn on the wake word in the Even app. On Faceclaw firmware, a double tap on blank glasses also starts and ends voice.
 
-While voice runs, the glasses show your latest utterance and the reply when **Show transcript on glasses** is on. A service tool can show its own text or image on the glasses in place of the transcript until you speak again; the wearer’s nods, shakes, and swipes then go to that service. Long text pages through its lines on its own until your first swipe, then scrolls one line per swipe.
+Voice problems show on the glasses as well as on the phone.
 
-Turn on **Use glasses microphone for voice** under **Glasses** in Settings to have voice hear the glasses instead of the phone. The line under the setting says which microphone voice hears now. When the glasses disconnect or their audio stops, voice continues on the phone’s microphone. The glasses’ audio gets no echo cancellation.
+### Start voice while Go Mode is in the background
+
+While a Bluetooth headset or a car is connected, “Hey Even” or a double tap on Even G2 starts voice in a call:
+
+- **Phone locked or screen off:** the call screen opens above the lock screen, and replies play on the headset.
+- **Phone unlocked and in use:** tap the call notification to start voice.
+
+Without a headset, voice in the background hears the glasses, which needs a recognition model on the gateway. When voice cannot hear them, the glasses ask you to open Go Mode.
+
+### Read the conversation on the glasses
+
+While voice runs with **Show transcript on glasses** on, the glasses show the conversation above a status line, such as **Listening…** or **Calling tool: …**. Halo and Even G2 with Faceclaw firmware also show the time, and a service can show [counts beside it](./host#widget-beside-the-glasses-clock). Navigation instructions and other live notifications from your phone take the top row while they last, when **Show notifications on glasses** is on.
+
+<figure class="glasses-figure">
+  <img src="/screenshots/glasses-voice-widget.webp" alt="Voice screen on Even G2 glasses with the conversation above the listening status, a service’s two counts, and the clock" width="640" height="480" loading="lazy" />
+  <figcaption>Rendered as Go Mode draws it on Even G2 with Faceclaw firmware.</figcaption>
+</figure>
+
+A service tool can show its own text or image on the glasses in place of the transcript until you speak again; the wearer’s nods, shakes, and swipes then go to that service. Long text pages through its lines on its own until your first swipe, then scrolls one line per swipe.
+
+### Which microphone voice hears
+
+Voice picks the first of these that is available:
+
+1. A connected Bluetooth headset or car.
+2. Glasses that you wear and that have a microphone.
+3. The phone.
+
+Even G2 glasses count as taken off a few seconds after you remove them, even with their temples open. During a call, the glasses icon in the voice panel’s audio picker selects them for that call.
+
+While voice hears the glasses, replies show without sound, because the glasses’ microphone has no echo cancellation. Voice ends once the Bluetooth device has disconnected and the glasses are off or disconnected, unless you picked a phone route.
 
 ### Try glasses input
 

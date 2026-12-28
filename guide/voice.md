@@ -55,6 +55,23 @@ go install github.com/gomodedev/gomode/cmd/voice-gateway@latest
 voice-gateway -config ~/.config/voice-gateway/config.toml
 ```
 
+### Upgrade to v0.8.0
+
+v0.8.0 adds voice gateway v3. The Android app and the browser package of this release speak only v3, and a gateway from v0.7.1 or earlier serves only v2.
+
+1. Upgrade standalone gateways first. They serve v2 and v3, so older clients keep working. A later release drops v2.
+2. Upgrade the hosts. A host that embeds the gateway serves only v3, so Android apps from v0.7.1 or earlier cannot start voice until they are updated.
+3. Update the Android app.
+
+To offer the new realtime choices with your own `voice-choices.toml`, copy their entries from the [default choices](https://github.com/gomodedev/gomode/blob/main/voicegateway/voice-choices.toml).
+
+To move your own client to v3:
+
+- Change the route prefix to `/api/voicegateway/v3/voice/` and the SDK import to v3.
+- Open sessions on the control WebSocket with the `gomode.session.v3` subprotocol.
+- Handle `tool.cancel`.
+- Stop reading `interrupted.source`, which v3 removes.
+
 ### Upgrade to v0.7.0
 
 v0.7.0 changes contracts that the gateway shares with hosts and browsers:
@@ -80,7 +97,7 @@ The release embeds [default choices](https://github.com/gomodedev/gomode/blob/ma
 
 The file declares choices in three groups, offered in this order:
 
-- **`[[realtime]]`:** a speech-to-speech model that owns recognition, conversation, and synthesis.
+- **`[[realtime]]`:** a speech-to-speech model that owns recognition, conversation, and synthesis, such as Gemini Live, GPT-Live, or MOSS-Live.
 - **`[[llm]]`:** a language model with recognition and synthesis selected separately, either on the gateway or on the client.
 - **`[[voice]]`:** a preset that combines one `[[asr]]` recognition stage, one `[[llm]]`, and one `[[tts]]` synthesis stage by `id`.
 
@@ -123,15 +140,40 @@ Every entry needs an `id`: 1 to 64 lowercase letters, digits, `-`, or `_`, start
 
 `provider` names a [genai](https://github.com/maruel/genai) provider, such as `gemini`, `openai`, `anthropic`, `deepseek`, `openrouter`, `mistral`, `alibaba`, or `llamacpp`. `effort` requests a reasoning level from `off` to `max` where the model supports it. A `llamacpp` entry with `llamacppsrv = true` downloads and runs a managed llama.cpp server and requires `context_size`, in tokens per slot; `remote` points to a server you run. `slots`, 1 to 16 and 2 by default, sets how many requests a managed server handles at once; further requests wait, and the server reserves `slots × context_size` tokens of cache. Recognition holds a slot for each utterance until its transcript is final, so short pauses between phrases need more than one slot: the default Voxtral stage uses four. `provider = "openai"` with `auth = "codex"` uses the gateway user’s Codex login instead of an API key.
 
-At startup, the standalone gateway hides choices whose provider is unavailable and logs a warning. An empty catalog stops startup.
+At startup, the standalone gateway hides choices whose provider is unavailable and logs a warning. An empty catalog stops startup. **Voice gateway** at the end of the voice settings names the gateway’s URL and version.
 
 Local models load on first use, and voice progress names the current startup step, such as a model download. `[local_stack_runtime]` sets how long an idle choice stays loaded and how many choices run at once, two by default. Active sessions keep their choice loaded; another choice waits when every slot is busy. A choice keeps loading after the session that started it ends, so a reconnecting client does not restart the load; with no session left, it counts as idle once loaded, and another choice that needs its slot cancels the load. Choices that run the same model with the same engine, context size, and slots share its server: switching between them, such as from a gateway voice to client speech with the same recognition model, keeps that model loaded.
 
+### Send audio straight to the provider
+
+By default, realtime audio passes through the gateway. Set `media = "provider"` on a `[[realtime]]` entry to stream it between the client and the provider instead. The API key stays in the gateway.
+
+```toml
+[[realtime]]
+id = "gemini-live-duplex"
+label = "Gemini Live Duplex"
+provider = "gemini"
+model = "gemini-live-duplex-1"
+media = "provider"
+```
+
+| Models                 | Usage reported | Limits                                                                               |
+| ---------------------- | -------------- | ------------------------------------------------------------------------------------ |
+| `gpt-live-*`           | Session time   | None                                                                                 |
+| `gpt-realtime-*`       | Tokens         | None                                                                                 |
+| `gemini-live-duplex-*` | Session time   | Speech only: the model takes no typed text                                           |
+| `qwen-audio-3.1-live`  | Session time   | May answer context updates and ignore typed text                                     |
+| `moss-live-*`          | Session time   | Runs over MOSI’s TURN servers. The Android app needs a network that lets UDP through |
+
+A provider that reports session time bills silence too, so end a session you do not use.
+
+If you write your own client, report playback with `peer.playback` during provider media, and relay `peer.data` for a data channel that the plan marks `relay`, as Gemini Live Duplex and MOSS-Live need. End a session with `session.close` and keep relaying until the gateway closes the WebSocket. Otherwise the last usage is lost.
+
 ### Discovery
 
-`GET /api/voicegateway/v2/voice/choices` returns the public metadata clients need. Each choice carries an `id`, a `label`, and its `transports`. A `webrtc` transport means the gateway handles audio. A `text` transport means the client handles speech and sends text. Audio choices that support voice selection also list their speaking `voices`. `defaults` names one default choice per transport. Discovery carries no credentials and no model endpoint addresses.
+`GET /api/voicegateway/v3/voice/choices` returns the public metadata clients need. Each choice carries an `id`, a `label`, and its `transports`. A `webrtc` transport means the gateway handles audio. A `text` transport means the client handles speech and sends text. Audio choices that support voice selection also list their speaking `voices`. `defaults` names one default choice per transport. Discovery carries no credentials and no model endpoint addresses.
 
-Discovery also lists the gateway’s recognition and synthesis models, and its `stunServers` for WebRTC clients. A speaking voice carries an optional language; clients offer the voices without one and those of the session language.
+Discovery also lists the gateway’s recognition and synthesis models. A speaking voice carries an optional language; clients offer the voices without one and those of the session language.
 
 Clients save the choice, the stage models, and the speaking voice per gateway. Every new session pins them. When the gateway withdraws a saved entry, clients use the default instead: the advertised default choice, the first listed model, or the provider’s voice. Settings show what a session will use, and the next edit saves it. A recovering session that lost a pinned entry fails and asks for a new session.
 
@@ -157,13 +199,26 @@ A fully local stack needs only stages without a provider API key. Managed engine
 
 Android and the browser integration share one voice setup. **All-in-one** selects a realtime choice. **Separate stages** selects recognition, a language model, and speech; each speech stage runs on the gateway or on the client. Client speech is Android recognition and text to speech, or the browser’s speech APIs, whose recognition may use the browser vendor’s service.
 
-A session uses WebRTC with Opus audio and the `voice-gateway` data channel. When the session’s model takes microphone audio below 48 kHz, such as a 16 kHz recognizer, the gateway lowers the client’s Opus encoder to that rate once the session is ready. At 16 kHz, this cuts microphone upload by about 40%. Clients that do not request this renegotiation keep 48 kHz. With client recognition and gateway speech, the client sends no microphone audio. When the client owns both recognition and speech, it connects to the gateway’s text WebSocket instead. Discovery marks the matching choices with the `webrtc` and `text` transports. [Android setup](./android) covers the settings.
+Every session runs on one control WebSocket, and audio uses WebRTC with Opus beside it. When the session’s model takes microphone audio below 48 kHz, such as a 16 kHz recognizer, the gateway asks the client for that rate. At 16 kHz, this cuts microphone upload by about 40%. With client recognition and gateway speech, the client sends no microphone audio. When the client owns both recognition and speech, the session carries text only. Discovery marks the matching choices with the `webrtc` and `text` transports. [Android setup](./android) covers the settings.
 
 Under **Separate stages**, **Off** as the speech stage plays no audio: the client asks the gateway for text replies, synthesizes nothing, and shows the replies in the transcript and on connected glasses. Off is not offered for all-in-one choices.
 
 Client speech with a gateway language model is not an offline guarantee.
 
-The gateway owns the common voice instructions: tone, quiet context updates, isolation between services, and the reply language. Hosts supply only their MCP server instructions.
+The gateway owns the common voice instructions: tone, quiet context updates, isolation between services, and the reply language. Hosts supply only their MCP server instructions. The instructions end with the session language named in English, as the user’s language and the reply language, such as “The user speaks Canadian French. Reply in Canadian French.” Realtime models with their own language settings also receive it: MOSS-Live as its reply language when it offers that language, and Gemini Live as its voice’s language and accent and its transcription hint.
+
+## Tool calls
+
+A client declares each tool with two hints, both false by default:
+
+- **`readOnly`:** the tool does not change state.
+- **`async`:** the call does not hold the reply. The model may keep speaking and end its turn, and the late `tool.result` starts a new reply. Set it only on a tool that tolerates cancellation and repeated calls.
+
+Gemini Live and MOSS-Live honor `async`. Gemini Live Thinking never holds the reply, whatever `async` is. Other choices hold the reply for every call.
+
+On `tool.cancel`, stop the named call. The gateway drops a result that still arrives. `interrupted` reports user speech, `turn.cancel`, or a model connection that the gateway replaced; pending calls continue unless `tool.cancel` names them. When Gemini Live replaces its connection without loss, pending `async` calls keep running, unless the model issued them together with a sync call, and their results reach the new connection.
+
+The Android app and the browser package set both hints on an MCP tool whose annotations set `readOnlyHint`. See [Host integration](./host#add-tools-and-voice).
 
 ## API credentials
 
@@ -193,7 +248,11 @@ oauth = true
 
 Advertise the external URL and `tokenEndpoint` in `webShell.voiceGateway`. The host endpoint issues tokens on demand. A token’s `exp` claim is a number of seconds with millisecond precision, such as `1700000000.123`; `gomode.ScopedTokenClaims` holds it as `apidto.Time`. Diagnostics and close require fresh credentials for the same identity.
 
-Browsers redeem single-use text-session tickets through `POST /api/voicegateway/v2/voice/text/ticket` before opening the text WebSocket. Tickets stay out of URLs and persistent storage. When the ticket table is full, the gateway answers `RATE_LIMITED` with a `Retry-After` header that tells when the earliest ticket expires.
+A browser takes a single-use ticket from `POST /api/voicegateway/v3/voice/session/ticket` with the session’s `transport`. It then opens `/api/voicegateway/v3/voice/session/browser` with the `gomode.session.v3` subprotocol. That WebSocket carries every session, text or audio, and negotiates gateway media with `peer.plan`, `peer.offer`, and `peer.answer`. When the connection drops, the client resumes the same session with `session.resume` within 30 seconds.
+
+A native client opens `GET /api/voicegateway/v3/voice/session?transport=…&choiceID=…` with the same subprotocol. It sends the service authorization in the `Authorization`, `X-Service-Kind`, `X-Service-Instance`, and `X-Service-Origin` headers.
+
+Tickets stay out of URLs and persistent storage. When the ticket table is full, the gateway answers `RATE_LIMITED` with a `Retry-After` header that tells when the earliest ticket expires.
 
 ## Errors and request IDs
 
@@ -222,4 +281,4 @@ The `[server]` section controls exposure:
 
 Clients recover voice and service connections after a network change without starting a new conversation. Recovery retries with backoff for up to 5 minutes after the loss, and waits without requests while the device is offline. It ends once a replacement session stays ready for 30 seconds.
 
-Protocol details remain in [the generated v2 API reference](https://github.com/gomodedev/gomode/blob/main/sdk/voicegateway/API.v2.md) and [the gateway HTTP handlers](https://github.com/gomodedev/gomode/blob/main/voicegateway/http.go).
+Protocol details remain in [the generated v3 API reference](https://github.com/gomodedev/gomode/blob/main/sdk/voicegateway/API.v3.md) and [the gateway HTTP handlers](https://github.com/gomodedev/gomode/blob/main/voicegateway/http.go).

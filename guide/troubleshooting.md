@@ -12,6 +12,8 @@ For local project tests, use the repository’s runner rather than manually recr
 make android-e2e
 ```
 
+On Android 17, a service on your Wi-Fi or Ethernet network needs the **Nearby devices** permission. When the failure says “Allow Nearby devices to reach this service on your local network.”, tap it to open the app’s settings.
+
 ## The page loads but native features are disabled
 
 Fetch the public manifest:
@@ -44,7 +46,7 @@ A microphone that is denied or blocked shows a problem in the voice bar with a w
 
 ## Voice audio stays on the phone speaker
 
-Native voice prefers a Bluetooth device when Voice connects, if one is already available. Open the voice panel and select another audio route when the sound stayed on the phone. Confirm the device is connected as a call or communication device, which is what Android routes voice through. Browser speech follows the operating system route instead of the WebRTC device list.
+Native voice prefers a Bluetooth device when Voice connects, if one is already available, then glasses you wear. Replies are silent while voice hears the glasses. Open the voice panel and select another audio route when the sound stayed on the phone. Confirm the device is connected as a call or communication device, which is what Android routes voice through. Browser speech follows the operating system route instead of the WebRTC device list.
 
 ## A local voice model does not load
 
@@ -69,12 +71,16 @@ A browser on another origin than a standalone gateway older than v0.7.0 blocks e
 
 Gateway error messages omit their cause. Copy the request ID from the error, `error.request_id` in its body or the `X-Request-ID` header, and search the gateway log for it as `rid`.
 
+## Voice fails after an upgrade
+
+The Android app, browser package, and gateway must share a voice gateway version. A gateway from v0.7.1 or earlier serves only v2, and a host that embeds a newer gateway serves only v3. Compare the version that **Voice gateway** shows at the end of the voice settings, then follow the [upgrade order](./voice#upgrade-to-v0-8-0).
+
 ## Gateway voice choices do not appear
 
-Check the discovery manifest’s gateway URL, then read the choices endpoint directly:
+Check the discovery manifest’s gateway URL, then read the choices endpoint directly. A gateway that answers 404 is older than v3:
 
 ```bash
-curl -fsS https://your-gateway.example/api/voicegateway/v2/voice/choices
+curl -fsS https://your-gateway.example/api/voicegateway/v3/voice/choices
 ```
 
 Go Mode shows the gateway’s error text with a retry action. The usual causes are a gateway that is not running or a provider whose credentials are missing; the standalone gateway hides those choices at startup and logs a warning. Check the gateway log. A language model appears under **Separate stages** only when it serves the selected stages: `text` when the client owns both recognition and speech, and `webrtc` otherwise.
@@ -105,7 +111,7 @@ Allow Go Mode’s Bluetooth permissions; the glasses screen says when they are m
 
 ## Glasses gestures do nothing
 
-Voice starts from the glasses only while Go Mode is open on the phone; otherwise the glasses ask you to open it. A single tap does nothing by design: use a double tap on Even G2, or the button on Halo. Long press mutes only on Faceclaw firmware, because stock firmware opens its own menu. Shakes need Faceclaw firmware. Open **Input events** from the glasses screen to see which gestures the glasses report.
+With Go Mode in the background, voice starts from Even G2 only when it can hear you: through a connected Bluetooth headset or car, or through the glasses with a recognition model on the gateway. Otherwise the glasses ask you to open Go Mode. A single tap does nothing by design: use a double tap on Even G2, or the button on Halo. Long press mutes only on Faceclaw firmware, because stock firmware opens its own menu. Shakes need Faceclaw firmware. If “Hey Even” does nothing, turn on the wake word in the Even app. Open **Input events** from the glasses screen to see which gestures the glasses report.
 
 ## Notifications do not arrive
 

@@ -49,6 +49,8 @@ The MCP endpoint must be a same-origin path or URL. `HostModeProvider` detects t
 | `@gomodedev/gomode/web/VoiceMessages`      | English labels; `/de`, `/es`, and `/fr` hold translations                                |
 | `@gomodedev/gomode/web/notifications`      | Browser notification permission, `canNotify`, delivery, dismissal, and voice suppression |
 | `@gomodedev/gomode/web/DeviceLogin`        | Device sign-in code display and approval                                                 |
+| `@gomodedev/gomode/web/Errors`             | One error model that words a failure as its action and cause                             |
+| `@gomodedev/gomode/web/VoicePlaywright`    | Fake voice transport and speech for your Playwright suite                                |
 
 [Authentication](./authentication) shows how to publish identity and register frontend tools. Frontend tools receive the conversation’s `sessionID`, an abort signal, and `isCurrent()`. Check `isCurrent()` after awaited work and before committing navigation or another host action. A call that runs longer than five seconds fails.
 
@@ -69,11 +71,11 @@ The host decides which product events become alerts and when they expire. `notif
 | Discovery and skill frontmatter | [sdk/gomode v1](https://github.com/gomodedev/gomode/blob/main/sdk/gomode/API.v1.md)             |
 | MCP                             | [sdk/mcp v1](https://github.com/gomodedev/gomode/blob/main/sdk/mcp/API.v1.md)                   |
 | OAuth                           | [sdk/oauth v1](https://github.com/gomodedev/gomode/blob/main/sdk/oauth/API.v1.md)               |
-| Voice gateway                   | [sdk/voicegateway v2](https://github.com/gomodedev/gomode/blob/main/sdk/voicegateway/API.v2.md) |
+| Voice gateway                   | [sdk/voicegateway v3](https://github.com/gomodedev/gomode/blob/main/sdk/voicegateway/API.v3.md) |
 
-Every SDK import names its protocol version; there are no unversioned exports. TypeScript entry points are `@gomodedev/gomode/sdk/gomode/v1/api.gen`, `sdk/mcp/v1/types.gen`, `sdk/oauth/v1/types.gen`, and `sdk/voicegateway/v2/api.gen` under the same package prefix. Kotlin packages end in `.sdk.v1` or `.sdk.v2`. Swift modules are `GoModeSDKV1`, `MCPSDKV1`, `OAuthSDKV1`, and `VoiceGatewaySDKV2`. The Android repository also includes the Halo and Even G2 SDKs.
+Every SDK import names its protocol version; there are no unversioned exports. TypeScript entry points are `@gomodedev/gomode/sdk/gomode/v1/api.gen`, `sdk/mcp/v1/types.gen`, `sdk/oauth/v1/types.gen`, and `sdk/voicegateway/v3/api.gen` under the same package prefix. Kotlin packages end in `.sdk.v1` or `.sdk.v3`. Swift modules are `GoModeSDKV1`, `MCPSDKV1`, `OAuthSDKV1`, and `VoiceGatewaySDKV3`. The Android repository also includes the Halo and Even G2 SDKs.
 
-Voice gateway v2 is the only signaling and data-channel contract. v0.7.0 removed v1 and its SDKs; clients built against v0.3.0 or earlier no longer connect.
+Use voice gateway v3 for new clients. A standalone gateway still serves v2 for older clients, and the v2 SDKs stay beside v3 until it stops. An embedded gateway serves only v3. [Voice gateway](./voice#upgrade-to-v0-8-0) lists the steps to move a client.
 
 Every generated client sends a new `X-Request-ID` with each request and an `Idempotency-Key` with each write, each 22 base64url characters. Its API error exposes the server’s `requestId`, from the response’s `X-Request-ID` header, and `retryAfter`. Servers do not deduplicate writes by `Idempotency-Key` yet, so handle a write whose outcome is unknown, such as one that timed out, as you did before. JSON value fields such as `ToolCall.args` are `unknown` in TypeScript: narrow them before you read their members. Empty lists and maps arrive as `[]` and `{}`, never `null`.
 

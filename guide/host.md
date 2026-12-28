@@ -33,6 +33,8 @@ Import `github.com/gomodedev/gomode` and `net/http` in your server. This minimal
 
 The discovery handler validates the settings once, serves precomputed JSON, and supports ETag revalidation. Keep the route public: it describes compatibility, not a user’s private data.
 
+Give each Go Mode server its own hostname. On Android, servers on one host share cookies whatever their port, so signing out of one signs out the others.
+
 ## Advertise native capabilities
 
 | Field                    | What it tells clients                                        |
@@ -56,6 +58,8 @@ MCP endpoint and gateway references accept an absolute HTTP(S) URL or an absolut
 4. Mount an embedded gateway or configure a [standalone voice gateway](./voice).
 5. Open the host in the Android shell and verify discovery, login, tools, and logout.
 
+Set `annotations.readOnlyHint` on a tool that changes nothing. Gateway voice then calls it in the background: the model may keep speaking, and a call it cancels closes its MCP request. Android’s **Declare all** declares such a tool `readOnly` and `async`. Its **Discover on demand** calls the tool through `query_service_tool`, which `discover_service` names in `call_with`. Every other tool holds the reply, and so does every tool of an on-device model.
+
 The shell uses each service’s first tool group. Do not rely on progressive skill activation or multiple-group tool selection.
 
 ## Offer voice choices
@@ -64,7 +68,7 @@ A gateway can offer several named voice choices at one URL, plus recognition and
 
 Each choice carries the `id` from the gateway configuration, a label, and the transports it serves. An audio choice that supports voice selection also lists its speaking voices. A text-only choice appears only where the client handles speech. See [voice gateway](./voice) for the configuration.
 
-The choices come from `GET /api/voicegateway/v2/voice/choices` on the gateway. Mount the gateway with Go Mode’s handler, or run it as a service, and this endpoint needs no extra host code.
+The choices come from `GET /api/voicegateway/v3/voice/choices` on the gateway. Mount the gateway with Go Mode’s handler, or run it as a service, and this endpoint needs no extra host code.
 
 ## Publish resource updates
 
@@ -74,9 +78,26 @@ Implement `mcp.SubscriptionRegistry` to signal resource changes. Set the require
 
 Expose `gomode://notifications` as an authoritative snapshot of the alerts that are actionable now. During voice, a new alert also reaches the assistant. The [MCP and skills](./skills) page defines the fields, destination rules, reconciliation, and expiry; routing and retention stay in your host.
 
+## Widget beside the glasses clock
+
+A host can show up to 4 small items beside the clock on the glasses’ voice screen, such as a count of things that wait for the user. List `gomode://widget` with the type `application/json` in `resources/list`, and serve:
+
+```json
+{ "items": [{ "icon": "data:image/png;base64,…", "text": "3" }] }
+```
+
+Each `icon` is a PNG of at most 4096 bytes and 64 pixels a side, in standard padded base64. Each `text` holds at most 8 code points on one line. Send `notifications/resources/updated` for the URI on each change, and stop listing the URI to withdraw the widget. The model never sees it.
+
+<figure class="glasses-figure">
+  <img src="/screenshots/glasses-voice-widget.webp" alt="Voice screen on Even G2 glasses with a conversation, the listening status, and two counts beside the clock" width="640" height="480" loading="lazy" />
+  <figcaption>Rendered as Go Mode draws it on Even G2 with Faceclaw firmware.</figcaption>
+</figure>
+
+Glasses that draw images show it: Halo, and Even G2 with Faceclaw firmware. Items that do not fit drop from the end; Halo has room for one short item. [`gomode.WidgetResourceURI`](https://pkg.go.dev/github.com/gomodedev/gomode#WidgetResourceURI) defines the contract, and `gomode.Widget.Validate` checks the bounds.
+
 ## Show content on glasses
 
-While glasses are connected, Android declares them on every MCP request under `_meta["io.modelcontextprotocol/clientCapabilities"].extensions`. `com.fghbuild.gomode/display` describes the display: its size in pixels, shape, color space, bits per pixel, and the image types it draws. `com.fghbuild.gomode/input` lists the inputs the glasses produce, `down`, `no`, `up`, and `yes`, and the input sources the client can identify. Android declares the `head` source, without sides, for Even G2. Decode both per request with `mcp.ClientDisplay` and `mcp.ClientInput`: a request without them has no glasses, and the browser client never sends them.
+While glasses are connected, Android declares them on every MCP request under `_meta["io.modelcontextprotocol/clientCapabilities"].extensions`. `com.fghbuild.gomode/display` describes the display: its size in pixels, shape, color space, bits per pixel, the size of the client’s own text, and the image types it draws. Draw text in images at that `textSize` so it reads like Go Mode’s own screens. `com.fghbuild.gomode/input` lists the inputs the glasses produce, `down`, `no`, `up`, and `yes`, and the input sources the client can identify. Android declares the `head` source, without sides, for Even G2. Decode both per request with `mcp.ClientDisplay` and `mcp.ClientInput`: a request without them has no glasses, and the browser client never sends them.
 
 A tool shows content on the glasses with content blocks whose `annotations.audience` is exactly `["user"]`. `mcp.GlassesText` and `mcp.GlassesImage` build them. The client never passes these blocks to the model, so return the model’s result in the structured content beside them. The glasses show the result’s last such block in place of the transcript until the user speaks again.
 

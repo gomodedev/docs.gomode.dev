@@ -63,6 +63,19 @@
     grid-template-columns: 1fr;
   }
 }
+.glasses-figure {
+  width: min(100%, 26rem);
+  margin: 2rem auto;
+}
+.glasses-figure img {
+  border-radius: 8px;
+}
+.glasses-figure figcaption {
+  margin-top: 0.7rem;
+  color: var(--vp-c-text-2);
+  font-size: 0.875rem;
+  text-align: center;
+}
 .native-gallery {
   display: flex;
   flex-wrap: wrap;
@@ -80,7 +93,7 @@
   width: 100%;
   height: auto;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 18px;
+  border-radius: 8px;
 }
 .docs-screenshot-link {
   display: block;
@@ -93,7 +106,7 @@
 .docs-screenshot-link:focus-visible {
   outline: 2px solid var(--gomode-c-focus);
   outline-offset: 4px;
-  border-radius: 18px;
+  border-radius: 8px;
 }
 .docs-screenshot-link:hover img {
   opacity: 0.92;
