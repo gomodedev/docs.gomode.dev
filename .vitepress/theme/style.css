@@ -2,6 +2,8 @@
 :root {
   color-scheme: light;
   --gomode-c-focus: #b45309;
+  --capture-shadow: 0 0.5rem 1.75rem rgb(16 24 40 / 0.2);
+  --capture-border: var(--vp-c-divider);
   --vp-c-divider: #c4d3df;
   --vp-c-brand-1: #1d6a96;
   --vp-c-brand-2: #174878;
@@ -13,12 +15,12 @@
   --vp-c-text-1: #0d2148;
   --vp-c-text-2: #47596b;
   --vp-font-family-base: ui-sans-serif, system-ui, sans-serif;
-  --vp-home-hero-name-color: var(--vp-c-brand-1);
-  --vp-home-hero-name-background: none;
 }
 .dark {
   color-scheme: dark;
   --gomode-c-focus: #ffc78f;
+  --capture-shadow: 0 0.5rem 1.75rem rgb(0 0 0 / 0.55);
+  --capture-border: #6a84a0;
   --vp-c-divider: #3d536b;
   --vp-c-brand-1: #5cc3e6;
   --vp-c-brand-2: #8fd6ee;
@@ -47,10 +49,11 @@
   margin: 0;
 }
 .host-gallery img {
+  box-shadow: var(--capture-shadow);
   display: block;
   width: 100%;
   height: auto;
-  border: 1px solid var(--vp-c-divider);
+  border: 1px solid var(--capture-border);
   border-radius: 1rem;
 }
 .host-gallery figcaption {
@@ -68,6 +71,8 @@
   margin: 2rem auto;
 }
 .glasses-figure img {
+  border: 1px solid var(--capture-border);
+  box-shadow: var(--capture-shadow);
   border-radius: 8px;
 }
 .glasses-figure figcaption {
@@ -89,10 +94,11 @@
 }
 .native-gallery img,
 .native-capture {
+  box-shadow: var(--capture-shadow);
   display: block;
   width: 100%;
   height: auto;
-  border: 1px solid var(--vp-c-divider);
+  border: 1px solid var(--capture-border);
   border-radius: 8px;
 }
 .docs-screenshot-link {
@@ -110,9 +116,6 @@
 }
 .docs-screenshot-link:hover img {
   opacity: 0.92;
-}
-.native-capture {
-  max-width: 280px;
 }
 .native-gallery figcaption {
   font-size: 13px;
