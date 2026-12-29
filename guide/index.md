@@ -1,3 +1,8 @@
+---
+# What is Go Mode?
+description: Go Mode adds a native Android shell, voice, and MCP tools to an existing web application, while the host keeps its frontend, accounts, and content.
+---
+
 # What is Go Mode?
 
 Go Mode provides a native Android shell and reusable voice infrastructure for backend-hosted web applications. Add a service URL, load its web frontend, and use the host’s tools through MCP.

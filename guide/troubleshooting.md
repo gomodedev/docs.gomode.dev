@@ -1,3 +1,8 @@
+---
+# Troubleshooting
+description: Fix a Go Mode service that does not load, disabled native features, failed logins, missing voice audio, and browser CORS errors.
+---
+
 # Troubleshooting
 
 Start with the failing boundary: service reachability, discovery, identity, or voice transport.

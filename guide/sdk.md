@@ -1,3 +1,8 @@
+---
+# SDKs and browser integration
+description: Go packages, a SolidJS browser package, and generated TypeScript, Kotlin, and Swift clients for Go Mode discovery, MCP, OAuth, and voice.
+---
+
 # SDKs and browser integration
 
 Go Mode supplies generated TypeScript, Kotlin, and Swift clients for discovery, MCP, OAuth, and voice-gateway protocols. The SolidJS package adds host-mode detection and browser voice integration.

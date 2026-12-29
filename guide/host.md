@@ -1,3 +1,8 @@
+---
+# Host integration
+description: Make a Go web backend a Go Mode host. Serve the discovery manifest, offer MCP tools and voice, send alerts, and show content on smart glasses.
+---
+
 # Host integration
 
 A Go Mode host serves a web frontend and a public discovery manifest. It owns authentication, product APIs, MCP tool semantics, and the content clients see.

@@ -1,3 +1,8 @@
+---
+# MCP and skills
+description: Advertise an MCP endpoint to Go Mode so voice and native features can call your web app's tools, read its resources, and show notifications.
+---
+
 # MCP and skills
 
 Go Mode connects native features to your host through MCP. The host defines tools and resources; the shell and voice clients execute the tools the host advertises.

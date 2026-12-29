@@ -12,24 +12,27 @@ export default defineConfig({
     ["link", { rel: "icon", href: "/favicon.svg" }],
     ["meta", { property: "og:type", content: "website" }],
     ["meta", { property: "og:site_name", content: "Go Mode documentation" }],
+    ["meta", { property: "og:image", content: "https://docs.gomode.dev/screenshots/caic-tasks-light.webp" }],
+    ["meta", { property: "og:image:width", content: "1280" }],
+    ["meta", { property: "og:image:height", content: "800" }],
+    ["meta", { property: "og:image:alt", content: "caic task list hosted in Go Mode" }],
+    ["meta", { name: "twitter:card", content: "summary_large_image" }],
   ],
-  transformHead: ({ pageData }) => [
-    [
-      "link",
-      {
-        rel: "canonical",
-        href: `https://docs.gomode.dev/${pageData.relativePath.replace(/index\.md$/, "").replace(/\.md$/, "")}`,
-      },
-    ],
-    ["meta", { property: "og:title", content: `${pageData.title || "Documentation"} — Go Mode` }],
-    [
-      "meta",
-      {
-        property: "og:description",
-        content: pageData.description || "Android setup, host integration, and voice for Go Mode.",
-      },
-    ],
-  ],
+  transformHead: ({ pageData }) => {
+    const url = `https://docs.gomode.dev/${pageData.relativePath.replace(/(?:index)?\.md$/, "")}`;
+    return [
+      ["link", { rel: "canonical", href: url }],
+      ["meta", { property: "og:url", content: url }],
+      ["meta", { property: "og:title", content: `${pageData.title || "Documentation"} — Go Mode` }],
+      [
+        "meta",
+        {
+          property: "og:description",
+          content: pageData.description || "Android setup, host integration, and voice for Go Mode.",
+        },
+      ],
+    ];
+  },
   themeConfig: {
     logo: "/favicon.svg",
     siteTitle: "Go Mode / docs",

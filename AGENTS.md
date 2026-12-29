@@ -18,7 +18,7 @@ The guides and Go Mode screenshots were last reconciled against this upstream ve
 
 ## Authoring and validation
 
-Each guide page starts with one H1. Use H2 and H3 sections, language-tagged code blocks, and relative internal links without `.md`. Frontmatter belongs on the homepage. Check code examples against the actual upstream API.
+Each guide page starts with frontmatter that holds a `# purpose` comment for the file index and a `description` for search results: one unique sentence or two, at most 160 characters. One H1 follows. Use H2 and H3 sections, language-tagged code blocks, and relative internal links without `.md`. Check code examples against the actual upstream API.
 
 Install hooks with `scripts/install-git-hooks.sh` before changes. Run `pnpm run fix`, `pnpm run verify`, `pnpm run build`, and `pnpm exec wrangler deploy --dry-run`. This site serves only static files, so it needs no tests and no CI. Add both if it gains Worker code. After a presentation change, look at the page in a browser.
 

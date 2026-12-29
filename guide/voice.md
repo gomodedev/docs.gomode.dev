@@ -1,3 +1,8 @@
+---
+# Voice gateway
+description: Run the Go Mode voice gateway embedded or standalone on Linux, macOS, or Windows, and choose realtime, cloud, or local speech and language models.
+---
+
 # Voice gateway
 
 Go Mode’s gateway connects clients to a voice backend through one service-neutral contract. It handles conversation and media transport; clients execute host tools through MCP.

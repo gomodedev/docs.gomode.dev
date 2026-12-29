@@ -1,3 +1,8 @@
+---
+# Authentication
+description: Share your web app's signed-in identity with Go Mode's native MCP and voice features, for cookie or bearer sessions and provider logins.
+---
+
 # Authentication
 
 Your host owns user accounts, login, sessions, and authorization. The Android shell shares each page’s identity with native MCP and voice features through a narrow origin-bound bridge.

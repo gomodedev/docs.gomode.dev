@@ -1,3 +1,8 @@
+---
+# Architecture
+description: How Go Mode splits work between the native Android shell, your web application, and the voice gateway, from discovery to a voice tool call.
+---
+
 # Architecture
 
 Go Mode separates the native shell, the host application, and the voice gateway. Each has one owner for its data and behavior.

@@ -1,3 +1,8 @@
+---
+# Android setup
+description: Build the Go Mode Android app, add your web service, and set up cloud or on-device voice models, notifications, car dialing, and smart glasses.
+---
+
 # Android setup
 
 Go Mode loads a compatible service’s existing web frontend and adds native voice, notifications, settings, and optional smart glasses: Brilliant Labs Halo or Even Realities G2.
