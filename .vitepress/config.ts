@@ -6,7 +6,14 @@ export default defineConfig({
   description: "Native Android and voice for backend-hosted web applications.",
   lang: "en-US",
   cleanUrls: true,
-  srcExclude: ["AGENTS.md", "README.md", "node_modules/**", "playwright-report/**", "test-results/**"],
+  srcExclude: [
+    "AGENTS.md",
+    "AGENTS_INDEX.md",
+    "README.md",
+    "node_modules/**",
+    "playwright-report/**",
+    "test-results/**",
+  ],
   sitemap: { hostname: "https://docs.gomode.dev" },
   head: [
     ["link", { rel: "icon", href: "/favicon.svg" }],
