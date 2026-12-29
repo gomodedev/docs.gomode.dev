@@ -20,11 +20,11 @@ The guides and Go Mode screenshots were last reconciled against this upstream ve
 
 Each guide page starts with one H1. Use H2 and H3 sections, language-tagged code blocks, and relative internal links without `.md`. Frontmatter belongs on the homepage. Check code examples against the actual upstream API.
 
-Install hooks with `scripts/install-git-hooks.sh` before changes. Run `pnpm run fix`, `pnpm run verify`, `pnpm run build`, and `pnpm exec wrangler deploy --dry-run`. Verify desktop/mobile navigation, local search, keyboard interaction, screenshots, and 404 responses in a browser.
+Install hooks with `scripts/install-git-hooks.sh` before changes. Run `pnpm run fix`, `pnpm run verify`, `pnpm run build`, and `pnpm exec wrangler deploy --dry-run`. This site serves only static files, so it needs no tests and no CI. Add both if it gains Worker code. After a presentation change, look at the page in a browser.
 
 ## VitePress patch
 
-`patches/vitepress@1.6.4.patch`, applied through `patchedDependencies` in `pnpm-workspace.yaml`, makes local search return focus to the Search button when Escape closes it. Without it, focus falls to the page body and keyboard users lose their place. `tests/site.spec.ts` checks it. VitePress 1.6.4 and 2.0.0-alpha.21 still lack the fix. When VitePress changes version, keep the patch only if the new `VPLocalSearchBox.vue` still omits `setReturnFocus`, and regenerate it with `pnpm patch vitepress`.
+`patches/vitepress@1.6.4.patch`, applied through `patchedDependencies` in `pnpm-workspace.yaml`, makes local search return focus to the Search button when Escape closes it. Without it, focus falls to the page body and keyboard users lose their place. Check it by hand after a VitePress update. VitePress 1.6.4 and 2.0.0-alpha.21 still lack the fix. When VitePress changes version, keep the patch only if the new `VPLocalSearchBox.vue` still omits `setReturnFocus`, and regenerate it with `pnpm patch vitepress`.
 
 ## Captures
 

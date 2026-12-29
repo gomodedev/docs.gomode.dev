@@ -10,17 +10,6 @@ pnpm run build
 pnpm run dev
 ```
 
-## Browser acceptance
-
-```bash
-pnpm exec playwright install chromium
-pnpm run test
-```
-
-The suite checks desktop and mobile layout, keyboard navigation, image loading, runtime errors, and missing pages. Documentation also checks local search and native navigation. To use a locally installed Chromium instead, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to its executable. Browser evidence is written under ignored `test-results/`.
-
-The pinned VitePress patch preserves the search opener before autofocus, so Escape restores keyboard focus. The browser suite covers that regression.
-
 ## This site imports screenshots; Go Mode publishes the favicon
 
 Screenshots follow the documentation appearance setting. The owning capture pipeline produces both WebP variants together.

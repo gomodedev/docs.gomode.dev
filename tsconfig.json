@@ -5,8 +5,8 @@
     "moduleResolution": "Bundler",
     "strict": true,
     "noEmit": true,
-    "types": ["node", "vitepress/client"],
+    "types": ["vitepress/client"],
     "skipLibCheck": true
   },
-  "include": ["playwright.config.ts", "tests/**/*.ts", ".vitepress/**/*.ts"]
+  "include": [".vitepress/**/*.ts"]
 }
