@@ -12,10 +12,18 @@ export default defineConfig({
     ["link", { rel: "icon", href: "/favicon.svg" }],
     ["meta", { property: "og:type", content: "website" }],
     ["meta", { property: "og:site_name", content: "Go Mode documentation" }],
-    ["meta", { property: "og:image", content: "https://docs.gomode.dev/screenshots/caic-tasks-light.webp" }],
-    ["meta", { property: "og:image:width", content: "1280" }],
-    ["meta", { property: "og:image:height", content: "800" }],
-    ["meta", { property: "og:image:alt", content: "caic's coding-agent task dashboard with the Go Mode voice bar" }],
+    // The gomode.dev repository renders this image. X falls back to it without a twitter:image tag.
+    ["meta", { property: "og:image", content: "https://gomode.dev/social/og.png" }],
+    ["meta", { property: "og:image:type", content: "image/png" }],
+    ["meta", { property: "og:image:width", content: "1200" }],
+    ["meta", { property: "og:image:height", content: "630" }],
+    [
+      "meta",
+      {
+        property: "og:image:alt",
+        content: "Your app. Hands free. A phone with five coding tasks above the Go Mode voice controls",
+      },
+    ],
     ["meta", { name: "twitter:card", content: "summary_large_image" }],
   ],
   transformHead: ({ pageData, description }) => {
