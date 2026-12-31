@@ -8,7 +8,7 @@
     "dev": "vitepress dev",
     "fix": "prettier --write . && python3 scripts/update_agents_file_index.py",
     "prepare": "scripts/install-git-hooks.sh",
-    "verify": "prettier --check . && python3 scripts/update_agents_file_index.py --check && python3 scripts/check_screenshots.py && tsc --noEmit",
+    "verify": "prettier --check . && python3 scripts/lint_binaries.py && python3 scripts/update_agents_file_index.py --check && python3 scripts/check_screenshots.py && tsc --noEmit",
     "preview": "vitepress preview"
   },
   "devDependencies": {
