@@ -1,4 +1,7 @@
 // Go Mode documentation navigation, local search, metadata, and static-site configuration.
+import { createHash } from "node:crypto";
+import { glob, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { defineConfig } from "vitepress";
 
 export default defineConfig({
@@ -34,6 +37,19 @@ export default defineConfig({
       ["meta", { property: "og:title", content: `${pageData.title || "Documentation"} — Go Mode` }],
       ["meta", { property: "og:description", content: description }],
     ];
+  },
+  // VitePress puts inline scripts in every page, and one changes with the content: allow each by its hash.
+  async buildEnd({ outDir }) {
+    const hashes = new Set<string>();
+    for await (const page of glob(join(outDir, "**/*.html"))) {
+      const html = await readFile(page, "utf8");
+      for (const [, script] of html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>(.+?)<\/script>/gs)) {
+        hashes.add(`'sha256-${createHash("sha256").update(script).digest("base64")}'`);
+      }
+    }
+    const headers = join(outDir, "_headers");
+    const policy = await readFile(headers, "utf8");
+    await writeFile(headers, policy.replace("{inline-script-hashes}", [...hashes].sort().join(" ")));
   },
   themeConfig: {
     logo: "/favicon.svg",
